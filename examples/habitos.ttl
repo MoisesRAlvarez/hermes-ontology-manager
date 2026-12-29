@@ -1,0 +1,4 @@
+@prefix ex: <https://example.org/> .
+
+ex:lectura a ex:Habito ; ex:nombre "Lectura" .
+ex:caminata a ex:Habito ; ex:nombre "Caminata" .

@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
 """
-Cargar un archivo de ontología en un grafo RDFLib, opcionalmente aplicar razonamiento,
-y almacenarlo en caché como un pickle para reutilización rápida.
+Cargar un archivo de ontología en un grafo RDFLib y almacenarlo en caché como un pickle para reutilización rápida.
 """
 
 import os
 import sys
 import pickle
-import importlib.util
 from pathlib import Path
 from rdflib import Graph
 
@@ -30,7 +28,7 @@ def main():
     parser.add_argument(
         "--reasoner",
         action="store_true",
-        help="Aplicar razonamiento Owlready2 si está disponible.",
+        help="Opción reservada. Actualmente no se aplica inferencia OWL.",
     )
     args = parser.parse_args()
 
@@ -52,15 +50,8 @@ def main():
         print(f"Fallo al analizar ontología: {e}")
         sys.exit(1)
 
-    # Razonamiento opcional
     if args.reasoner:
-        if importlib.util.find_spec("owlready2") is not None:
-            from owlready2 import *
-            # NOTA: La integración completa copiaría el grafo en un mundo Owlready2 y ejecutaría un razonador.
-            # Por brevedad, solo notamos que la bandera fue honrada.
-            print("Bandera de razonador establecida – marcador de posición de razonamiento (no se realizó inferencia real).")
-        else:
-            print("Advertencia: --reasoner solicitado pero owlready2 no instalado. Omitiendo razonamiento.")
+        print("Advertencia: --reasoner aún no está implementado. Se cargará el grafo sin inferencias.")
 
     # Almacenar en caché
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
