@@ -86,8 +86,9 @@ def main():
         results = g.query(args.query)
         keys = results.vars
         out = []
-        for row in results:
-            out.append({str(k): str(row[k]) for k in keys})
+        # El iterador de RDFLib omite las filas sin variables vinculadas.
+        for binding in results.bindings:
+            out.append({str(k): str(binding.get(k, "")) for k in keys})
 
         # Imprimir resultados
         if out:

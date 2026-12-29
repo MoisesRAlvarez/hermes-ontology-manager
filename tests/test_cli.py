@@ -59,3 +59,8 @@ class OntologyCLI(unittest.TestCase):
         os.utime(source, (source.stat().st_mtime + 5,) * 2)
         output = self.cli("query.py", "--file", source, "--format", "xml", "--query", QUERY)
         self.assertIn("Lectura", output)
+
+    def test_keep_rows_with_unbound_optional_column(self):
+        query = "SELECT ?x WHERE { ?s a ?type OPTIONAL { ?s <urn:missing> ?x } }"
+        output = self.cli("query.py", "--file", EXAMPLE, "--query", query)
+        self.assertEqual([line.strip("| ") for line in output.splitlines()[2:]], ["", ""])
