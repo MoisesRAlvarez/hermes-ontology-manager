@@ -15,7 +15,7 @@ ONTOLOGY_DIR = Path.home() / ".hermes" / "ontology"
 CACHE_DIR = ONTOLOGY_DIR / "cache"
 OBSIDIAN_DIR = Path.home() / "obsidian" / "ontology"
 
-def load_graph(file_path: str | None):
+def load_graph(file_path: str | None, rdf_format: str | None = None):
     """Cargar grafo desde caché si el archivo coincide, de lo contrario cargar desde archivo y almacenar en caché."""
     if file_path is None:
         raise ValueError("La ruta del archivo debe proporcionarse.")
@@ -35,7 +35,7 @@ def load_graph(file_path: str | None):
                 return pickle.load(f)
     # Cargar y almacenar en caché
     g = Graph()
-    g.parse(str(onto_path))
+    g.parse(str(onto_path), format=rdf_format)
     with open(cache_file, "wb") as f:
         pickle.dump(g, f)
     return g
@@ -78,10 +78,11 @@ def main():
         action="store_true",
         help="Añadir consulta y resultados a la nota diaria en ~/obsidian/ontology.",
     )
+    parser.add_argument("--format", help="Formato RDF al leer el archivo original (por ejemplo, xml).")
     args = parser.parse_args()
 
     try:
-        g = load_graph(args.file)
+        g = load_graph(args.file, args.format)
         results = g.query(args.query)
         keys = results.vars
         out = []

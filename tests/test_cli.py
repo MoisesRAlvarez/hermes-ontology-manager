@@ -47,3 +47,15 @@ class OntologyCLI(unittest.TestCase):
         self.assertIn(QUERY, content)
         self.assertIn("Caminata", content)
         self.assertIn("Lectura", content)
+
+    def test_refresh_xml_without_extension(self):
+        source = self.home / "datos"
+        source.write_text('<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"/>')
+        self.cli("load.py", "--file", source, "--format", "xml")
+        source.write_text("""<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+            xmlns:ex="https://example.org/">
+            <rdf:Description rdf:about="urn:habit"><ex:nombre>Lectura</ex:nombre></rdf:Description>
+        </rdf:RDF>""")
+        os.utime(source, (source.stat().st_mtime + 5,) * 2)
+        output = self.cli("query.py", "--file", source, "--format", "xml", "--query", QUERY)
+        self.assertIn("Lectura", output)
