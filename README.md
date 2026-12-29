@@ -49,7 +49,7 @@ Con `--backup`, cada ejecución añade la consulta y su resultado a `~/obsidian/
 ### Usar otros archivos
 
 - `--file` acepta rutas absolutas y resuelve las relativas desde `~/.hermes/ontology/`. El archivo original debe estar disponible al consultar.
-- RDFLib detecta el formato por la extensión. Para indicar la serialización al cargar, usa `--format turtle`, `--format xml` (RDF/XML) o `--format json-ld`. Si el archivo carece de extensión, indica también el formato al consultar para poder reconstruir la caché tras modificarlo.
+- RDFLib detecta el formato por la extensión. Para indicar la serialización al cargar, usa `--format turtle`, `--format xml` (RDF/XML) o `--format json-ld`. Al consultar con `--format`, el script siempre vuelve a leer el archivo y actualiza la caché. Si el archivo carece de extensión, indica también el formato al consultar para poder reconstruir la caché tras modificarlo.
 - Puedes consultar directamente un archivo de formato reconocible. Si falta la caché o el archivo original es más reciente, el script vuelve a leer el grafo.
 - La caché usa el nombre del archivo sin extensión. Usa nombres distintos para evitar que dos ontologías compartan el mismo `.pkl`. Conserva únicamente archivos de caché de confianza, ya que se leen con `pickle`.
 

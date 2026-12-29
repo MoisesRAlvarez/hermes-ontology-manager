@@ -28,7 +28,7 @@ def load_graph(file_path: str | None, rdf_format: str | None = None):
     # Usar caché
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     cache_file = CACHE_DIR / (onto_path.stem + ".pkl")
-    if cache_file.exists():
+    if rdf_format is None and cache_file.exists():
         # Usar caché si no es más antigua que el archivo fuente
         if cache_file.stat().st_mtime >= onto_path.stat().st_mtime:
             with open(cache_file, "rb") as f:
@@ -78,7 +78,7 @@ def main():
         action="store_true",
         help="Añadir consulta y resultados a la nota diaria en ~/obsidian/ontology.",
     )
-    parser.add_argument("--format", help="Formato RDF al leer el archivo original (por ejemplo, xml).")
+    parser.add_argument("--format", help="Volver a leer el archivo en el formato indicado (por ejemplo, xml).")
     args = parser.parse_args()
 
     try:
