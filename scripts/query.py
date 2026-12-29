@@ -53,7 +53,7 @@ def backup_to_obsidian(query: str, results: list):
             headers = list(results[0].keys())
             rows = [[r.get(h, "") for h in headers] for r in results]
             f.write("Resultados:\n\n")
-            f.write(tabulate(rows, headers=headers, tablefmt="github"))
+            f.write(tabulate(rows, headers=headers, tablefmt="github", disable_numparse=True))
             f.write("\n\n")
         else:
             f.write("Sin resultados.\n\n")
@@ -94,7 +94,7 @@ def main():
         if out:
             print(tabulate([list(r.values()) for r in out],
                            headers=[str(k) for k in keys],
-                           tablefmt="github"))
+                           tablefmt="github", disable_numparse=True))
         else:
             print("Sin resultados.")
 

@@ -64,3 +64,10 @@ class OntologyCLI(unittest.TestCase):
         query = "SELECT ?x WHERE { ?s a ?type OPTIONAL { ?s <urn:missing> ?x } }"
         output = self.cli("query.py", "--file", EXAMPLE, "--query", query)
         self.assertEqual([line.strip("| ") for line in output.splitlines()[2:]], ["", ""])
+
+    def test_preserve_numeric_text(self):
+        query = 'SELECT ("1.00" AS ?texto) WHERE {}'
+        output = self.cli("query.py", "--file", EXAMPLE, "--query", query, "--backup")
+        note, = (self.home / "obsidian" / "ontology").glob("*.md")
+        self.assertIn("| 1.00", output)
+        self.assertIn("| 1.00", note.read_text(encoding="utf-8"))
