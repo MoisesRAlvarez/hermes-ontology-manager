@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
 """
 Consultar una ontología cargada (o cargar sobre la marcha) y ejecutar una consulta SPARQL.
-Opcionalmente respaldar resultados a Notion y Obsidian.
+Opcionalmente respaldar resultados en Markdown para Obsidian.
 """
 
-import os
 import sys
-import json
 import datetime
 import pickle
 from pathlib import Path
@@ -15,7 +13,6 @@ from tabulate import tabulate
 
 ONTOLOGY_DIR = Path.home() / ".hermes" / "ontology"
 CACHE_DIR = ONTOLOGY_DIR / "cache"
-NOTION_DB_NAME = "Consultas de Ontologías"      # marcador de posición – ID de DB real buscado en tiempo de ejecución
 OBSIDIAN_DIR = Path.home() / "obsidian" / "ontology"
 
 def load_graph(file_path: str | None):
@@ -38,23 +35,10 @@ def load_graph(file_path: str | None):
                 return pickle.load(f)
     # Cargar y almacenar en caché
     g = Graph()
-    g.parse(str(onto_path), format="auto")
+    g.parse(str(onto_path))
     with open(cache_file, "wb") as f:
         pickle.dump(g, f)
     return g
-
-def backup_to_notion(query: str, results: list):
-    """Intentar respaldar consulta y resultados a Notion."""
-    try:
-        from hermes_tools import notion
-        # En una implementación completa harías:
-        #   db_id = notion.get_database_id(NOTION_DB_NAME)
-        #   notion.create_page(db_id, properties={...})
-        # Por ahora notamos que el gancho existe.
-        pass
-    except Exception:
-        # Ignorar silenciosamente si la habilidad de Notion no está configurada
-        pass
 
 def backup_to_obsidian(query: str, results: list):
     """Escribir consulta y resultados a un archivo markdown diario en el vault de Obsidian."""
@@ -68,7 +52,7 @@ def backup_to_obsidian(query: str, results: list):
         if results:
             headers = list(results[0].keys())
             rows = [[r.get(h, "") for h in headers] for r in results]
-            f.write("*Resultados:\n")
+            f.write("Resultados:\n\n")
             f.write(tabulate(rows, headers=headers, tablefmt="github"))
             f.write("\n\n")
         else:
@@ -81,27 +65,23 @@ def main():
     parser = argparse.ArgumentParser(description="Ejecutar una consulta SPARQL en una ontología.")
     parser.add_argument(
         "--file",
-        required=False,
-        help="Archivo de ontología a cargar (si se omite, usa el más reciente en caché).",
+        required=True,
+        help="Ruta absoluta o relativa a ~/.hermes/ontology.",
     )
     parser.add_argument(
         "--query",
         required=True,
-        help="Cadena de consulta SPARQL.",
+        help="Consulta SPARQL SELECT.",
     )
     parser.add_argument(
         "--backup",
         action="store_true",
-        help="Habilitar respaldo a Notion y Obsidian (si configurado).",
+        help="Añadir consulta y resultados a la nota diaria en ~/obsidian/ontology.",
     )
     args = parser.parse_args()
 
     try:
-        g = load_graph(args.file) if args.file else None
-        if g is None:
-            print("Error: --file es requerido.")
-            sys.exit(1)
-
+        g = load_graph(args.file)
         results = g.query(args.query)
         keys = results.vars
         out = []
@@ -118,7 +98,6 @@ def main():
 
         # Respaldo si solicitado
         if args.backup:
-            backup_to_notion(args.query, out)
             backup_to_obsidian(args.query, out)
 
     except Exception as e:
